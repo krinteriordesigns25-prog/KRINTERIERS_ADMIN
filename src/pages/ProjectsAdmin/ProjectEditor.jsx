@@ -443,11 +443,12 @@ export default function ProjectEditor({ initialProject, onSave, onCancel }) {
           </label>
         </div>
 
-        <label className="editor-full-label">
+        <label className="editor-full-label-sh" style={{ display: "none" }}>
           Short Description
           <textarea
             rows="2"
-            value={form.shortDescription}
+            // value={form.shortDescription}
+            value={""}
             onChange={(e) => updateField("shortDescription", e.target.value)}
           />
         </label>
