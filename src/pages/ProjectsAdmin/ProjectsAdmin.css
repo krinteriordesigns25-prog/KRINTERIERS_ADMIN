@@ -611,3 +611,31 @@
         padding: 13px;
     }
 }
+
+.upload-inline {
+    position: relative;
+}
+
+.upload-inline::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
+    color: #fff;
+    padding: 7px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: 0.2s ease;
+    z-index: 100;
+}
+
+.upload-inline:hover::after {
+    opacity: 1;
+    visibility: visible;
+}

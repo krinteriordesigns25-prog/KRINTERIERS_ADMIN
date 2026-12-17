@@ -673,12 +673,22 @@ export default function ProjectEditor({ initialProject, onSave, onCancel }) {
 
                   <div className="editor-subheading">
                     <h4>Section Images</h4>
-                    <label className="admin-light-btn upload-inline">
+                    <label
+                      className="admin-light-btn upload-inline"
+                      data-tooltip={
+                        (form.sections[index].images?.length || 0) >= 1
+                          ? "Maximum 1 image allowed"
+                          : "Upload an image"
+                      }
+                    >
                       + Upload Images
                       <input
                         type="file"
                         accept="image/*"
                         multiple
+                        disabled={
+                          uploading || form.sections[index].images?.length === 1
+                        }
                         onChange={(e) => uploadSectionImages(index, e)}
                       />
                     </label>

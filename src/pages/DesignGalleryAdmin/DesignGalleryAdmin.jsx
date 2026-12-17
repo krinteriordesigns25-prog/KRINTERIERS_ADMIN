@@ -146,12 +146,70 @@ export default function DesignGalleryAdmin() {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleFileSelect = (event) => {
+  // const handleFileSelect = (event) => {
+  //   const files = Array.from(event.target.files || []);
+  //   setSelectedFiles((prev) => [...prev, ...files]);
+  //   event.target.value = "";
+  // };
+  const handleFileSelect = async (event) => {
     const files = Array.from(event.target.files || []);
-    setSelectedFiles((prev) => [...prev, ...files]);
     event.target.value = "";
-  };
 
+    const remaining = 3 - (form.images?.length || 0);
+
+    if (remaining <= 0) {
+      setError("Maximum 3 images allowed.");
+      return;
+    }
+
+    if (files.length > remaining) {
+      setError(`You can upload only ${remaining} more image(s).`);
+    }
+
+    const validFiles = files.slice(0, remaining).filter((file) => {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        setError(`${file.name}: Only JPG, PNG and WEBP allowed.`);
+        return false;
+      }
+
+      if (file.size > 8 * 1024 * 1024) {
+        setError(`${file.name}: Maximum 8 MB allowed.`);
+        return false;
+      }
+
+      return true;
+    });
+
+    if (!validFiles.length) return;
+
+    setUploading(true);
+    setError("");
+
+    try {
+      for (const file of validFiles) {
+        const result = await api.uploadImages([file]);
+        const uploadedImage = result.images?.[0];
+
+        if (!uploadedImage) {
+          throw new Error(`Failed to upload ${file.name}`);
+        }
+
+        setForm((prev) => {
+          const images = [...(prev.images || []), uploadedImage];
+
+          return {
+            ...prev,
+            images,
+            coverImage: prev.coverImage || uploadedImage,
+          };
+        });
+      }
+    } catch (err) {
+      setError(err.message || "Image upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  };
   const removeExistingImage = (index) => {
     setForm((prev) => ({
       ...prev,
@@ -166,7 +224,6 @@ export default function DesignGalleryAdmin() {
 
     try {
       const result = await api.uploadImages(selectedFiles);
-
       const uploaded = result.images || [];
 
       setSelectedFiles([]);
@@ -210,7 +267,7 @@ export default function DesignGalleryAdmin() {
           throw new Error("Design title is required.");
         }
 
-        payload.images = await uploadSelectedImages();
+        payload.images = form.images || [];
 
         if (!payload.coverImage && payload.images.length) {
           payload.coverImage = payload.images[0];
@@ -736,11 +793,17 @@ export default function DesignGalleryAdmin() {
                       <label className="dga-upload-area">
                         <Upload size={24} />
                         <strong>Click to upload images</strong>
-                        <span>JPG, PNG, WEBP · Maximum 8 MB per image</span>
+                        <span>
+                          JPG, PNG, WEBP · Maximum 8 MB per image . Up to 3
+                          images only
+                        </span>
                         <input
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
                           multiple
+                          disabled={
+                            uploading || (form.images?.length || 0) >= 3
+                          }
                           onChange={handleFileSelect}
                         />
                       </label>
